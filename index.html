@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TASKS</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #888888;
+      --border: #e5e5e5;
+      --hover-bg: #fafafa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--fg);
+      padding-bottom: 12px;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .total-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* 親タスク追加フォーム */
+    .parent-add-box {
+      display: flex;
+      border: 1px solid var(--fg);
+      margin-bottom: 36px;
+    }
+
+    .parent-add-box input {
+      flex: 1;
+      border: none;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      background: transparent;
+      color: var(--fg);
+      outline: none;
+    }
+
+    .parent-add-box input::placeholder {
+      color: #aaaaaa;
+    }
+
+    .parent-add-box button {
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      padding: 0 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .parent-add-box button:hover {
+      opacity: 0.8;
+    }
+
+    /* 親タスクブロック */
+    .parent-block {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .parent-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .parent-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      flex: 1;
+      word-break: break-all;
+    }
+
+    .progress-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* カスタムチェックボックス（シャープな四角） */
+    input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--fg);
+      background: var(--bg);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    input[type="checkbox"]:checked {
+      background: var(--fg);
+    }
+
+    input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 4px;
+      height: 9px;
+      border: solid var(--bg);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .sub-checkbox {
+      width: 15px !important;
+      height: 15px !important;
+      border-width: 1px !important;
+    }
+
+    .sub-checkbox:checked::after {
+      left: 4px !important;
+      top: 1px !important;
+      width: 3px !important;
+      height: 7px !important;
+    }
+
+    /* 完了時のスタイル */
+    .done {
+      text-decoration: line-through;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* 子タスクリスト（アウトライナーのツリー線） */
+    .sub-tree {
+      margin-left: 8px;
+      padding-left: 20px;
+      border-left: 1px solid #d4d4d4;
+      margin-top: 10px;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px;
+      font-size: 0.92rem;
+      transition: background 0.1s;
+    }
+
+    .sub-row:hover {
+      background: var(--hover-bg);
+    }
+
+    .sub-title {
+      flex: 1;
+      word-break: break-all;
+    }
+
+    /* 削除ボタン（ホバー時のみ濃くなる控えめ設計） */
+    .del-btn {
+      background: none;
+      border: none;
+      color: #cccccc;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .del-btn:hover {
+      color: var(--fg);
+    }
+
+    /* 子タスク追加トリガー＆インライン入力 */
+    .sub-add-trigger {
+      display: inline-block;
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .sub-add-trigger:hover {
+      color: var(--fg);
+    }
+
+    .sub-add-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      border-bottom: 1px solid var(--fg);
+      padding-bottom: 4px;
+    }
+
+    .sub-add-form input {
+      flex: 1;
+      border: none;
+      font-size: 0.9rem;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+    }
+
+    .sub-add-form button {
+      background: none;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--fg);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>TASKS</h1>
+    <span class="total-counter" id="totalCounter">0 / 0</span>
+  </header>
+
+  <div class="parent-add-box">
+    <input type="text" id="parentInput" placeholder="新しい課題を追加..." onkeypress="if(event.key==='Enter') addParent()">
+    <button onclick="addParent()">ADD</button>
+  </div>
+
+  <div id="todoContainer"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
