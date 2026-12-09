@@ -1,5 +1,5 @@
 let todos = JSON.parse(localStorage.getItem('shm_hierarchical_todos')) || [];
-let activeSubInputParentId = null; // どの親の入力欄を開いているか管理
+let activeSubInputParentId = null;
 
 function saveAndRender() {
   localStorage.setItem('shm_hierarchical_todos', JSON.stringify(todos));
@@ -13,9 +13,22 @@ function addParent() {
     id: Date.now(),
     text: input.value.trim(),
     done: false,
+    collapsed: false,
     subtasks: []
   });
   input.value = '';
+  saveAndRender();
+}
+
+function toggleCollapse(id) {
+  const todo = todos.find(t => t.id === id);
+  if (todo) {
+    todo.collapsed = !todo.collapsed;
+    // 折りたたんだときに入力欄が開いていたら閉じる
+    if (todo.collapsed && activeSubInputParentId === id) {
+      activeSubInputParentId = null;
+    }
+  }
   saveAndRender();
 }
 
@@ -23,7 +36,6 @@ function toggleParent(id) {
   const todo = todos.find(t => t.id === id);
   if (todo) {
     todo.done = !todo.done;
-    // 親を完了にしたら子もすべて完了にする（不要ならこのifブロックを削除可）
     if (todo.done) {
       todo.subtasks.forEach(s => s.done = true);
     }
@@ -37,6 +49,8 @@ function deleteParent(id) {
 }
 
 function openSubInput(parentId) {
+  const todo = todos.find(t => t.id === parentId);
+  if (todo) todo.collapsed = false;
   activeSubInputParentId = parentId;
   render();
   const input = document.getElementById(`subInput-${parentId}`);
@@ -57,7 +71,6 @@ function addSubtask(parentId) {
       text: input.value.trim(),
       done: false
     });
-    // 追加後も入力欄を開いたままにして連続入力しやすくする
     activeSubInputParentId = parentId;
   }
   saveAndRender();
@@ -92,10 +105,10 @@ function render() {
     const block = document.createElement('div');
     block.className = 'parent-block';
 
-    // 子タスクの進捗計算
     const subTotal = todo.subtasks.length;
     const subDone = todo.subtasks.filter(s => s.done).length;
     const badgeText = subTotal > 0 ? `${subDone}/${subTotal}` : '';
+    const isCollapsed = Boolean(todo.collapsed);
 
     const subHtml = todo.subtasks.map(sub => `
       <div class="sub-row">
@@ -105,7 +118,6 @@ function render() {
       </div>
     `).join('');
 
-    // 入力欄を開いている親だけフォームを表示、それ以外は控えめなボタンのみ
     const addAreaHtml = (activeSubInputParentId === todo.id)
       ? `
         <div class="sub-add-form">
@@ -119,12 +131,13 @@ function render() {
 
     block.innerHTML = `
       <div class="parent-row">
+        <button class="toggle-btn ${isCollapsed ? 'collapsed' : ''}" onclick="toggleCollapse(${todo.id})" title="開閉">▾</button>
         <input type="checkbox" ${todo.done ? 'checked' : ''} onchange="toggleParent(${todo.id})">
-        <span class="parent-title ${todo.done ? 'done' : ''}">${todo.text}</span>
+        <span class="parent-title ${todo.done ? 'done' : ''}" onclick="toggleCollapse(${todo.id})">${todo.text}</span>
         <span class="progress-badge">${badgeText}</span>
         <button class="del-btn" onclick="deleteParent(${todo.id})" title="削除">×</button>
       </div>
-      <div class="sub-tree">
+      <div class="sub-tree ${isCollapsed ? 'hidden' : ''}">
         ${subHtml}
         ${addAreaHtml}
       </div>

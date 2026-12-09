@@ -93,15 +93,41 @@
     /* 親タスクブロック */
     .parent-block {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 20px;
-      margin-bottom: 24px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
     }
 
     .parent-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 4px 0;
+    }
+
+    /* 折りたたみトグルボタン */
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: var(--fg);
+      font-size: 0.75rem;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, color 0.15s;
+    }
+
+    .toggle-btn:hover {
+      color: var(--muted);
+    }
+
+    .toggle-btn.collapsed {
+      transform: rotate(-90deg);
+      color: var(--muted);
     }
 
     .parent-title {
@@ -109,6 +135,7 @@
       font-weight: 700;
       flex: 1;
       word-break: break-all;
+      cursor: pointer;
     }
 
     .progress-badge {
@@ -118,7 +145,7 @@
       letter-spacing: 0.05em;
     }
 
-    /* カスタムチェックボックス（シャープな四角） */
+    /* カスタムチェックボックス */
     input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
@@ -168,12 +195,16 @@
       font-weight: 400;
     }
 
-    /* 子タスクリスト（アウトライナーのツリー線） */
+    /* 子タスクリスト（折りたたみ対象） */
     .sub-tree {
-      margin-left: 8px;
-      padding-left: 20px;
+      margin-left: 26px;
+      padding-left: 18px;
       border-left: 1px solid #d4d4d4;
       margin-top: 10px;
+    }
+
+    .sub-tree.hidden {
+      display: none;
     }
 
     .sub-row {
@@ -194,7 +225,7 @@
       word-break: break-all;
     }
 
-    /* 削除ボタン（ホバー時のみ濃くなる控えめ設計） */
+    /* 削除ボタン */
     .del-btn {
       background: none;
       border: none;
